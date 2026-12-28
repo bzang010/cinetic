@@ -8,7 +8,7 @@
 
 ## 先试一下
 
-[下载离线预览页](https://github.com/bzang010/cinetic/releases/download/bounce-v1.0.0/preview.html) · [下载 Skill ZIP](https://github.com/bzang010/cinetic/releases/download/bounce-v1.0.0/cinetic-bounce.zip) · [下载 .skill](https://github.com/bzang010/cinetic/releases/download/bounce-v1.0.0/cinetic-bounce.skill)
+[下载离线预览页](https://github.com/bzang010/cinetic/releases/download/bounce-v1.0.1/preview.html) · [下载 Skill ZIP](https://github.com/bzang010/cinetic/releases/download/bounce-v1.0.1/cinetic-bounce.zip) · [下载 .skill](https://github.com/bzang010/cinetic/releases/download/bounce-v1.0.1/cinetic-bounce.skill)
 
 双击下载的 HTML，换成你的文案。拖动时间轴看触地瞬间，调好弹力和逐字延迟，保存参数交给 AI。预览页无需联网，使用浏览器字体。视频导出会对字形轮廓做更细的变形。
 
@@ -27,7 +27,7 @@ npx skills add bzang010/cinetic --skill cinetic-bounce
 在仓库根目录使用 Python 3.10+ 的独立环境和带 libx264 的 FFmpeg。需要本机有可用的中文字体，可通过 `--font` 指定。字体和音视频素材均不随 Skill 分发。
 
 ```sh
-python -m pip install numpy skia-python uharfbuzz fonttools
+python -m pip install numpy skia-python fonttools
 python skills/cinetic-bounce/scripts/render.py "弹一下" --highlight 1 --out bounce.mp4
 python skills/cinetic-bounce/scripts/render.py --config cinetic-bounce.json --size story --out story.mp4
 ```
@@ -42,7 +42,7 @@ python skills/cinetic-bounce/scripts/render.py --config cinetic-bounce.json --si
 
 生成静音 MP4，可导入剪辑软件。更多配色和时间参数见 [Skill 说明](skills/cinetic-bounce/SKILL.md)。
 
-上游排字引擎 `lettering.py` © 2026 Leonxlnx，保留 [MIT 许可](LICENSE)。本分支新增中文弹跳形变、渲染脚本和参数编辑器，同样采用 MIT 许可。下方是原作者的英文介绍，宣传片及所用素材有各自的使用条款。
+上游 Cinetic Studio © 2026 Leonxlnx，保留 [MIT 许可](LICENSE)。从 1.0.1 开始，弹一下采用独立的横排实现，仅需 Skia、NumPy 和可选的 fonttools，专门用于中文、数字和常用拉丁文字。[扩展许可](skills/cinetic-bounce/LICENSE.txt) 为 MIT。下方是原作者的英文介绍，宣传片及所用素材有各自的使用条款。
 
 ---
 

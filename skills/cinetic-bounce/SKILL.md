@@ -6,7 +6,7 @@ license: MIT
 
 # 弹一下 · 院长精选 skills
 
-用一行短文字做一个独立动效镜头。沿用用户文案、画幅与配色。未指定时，选 2～8 个字，横屏 60 fps，紫底奶白字，重点字亮黄。需要保留长文时按语义分镜，告知用户拆分方式。输出不加水印。
+用一行短文字做一个独立动效镜头。沿用用户的中文或中英混排短句、画幅与配色。未指定时，选 2～8 个字，横屏 60 fps，紫底奶白字，重点字亮黄。需要保留长文时按语义分镜，告知用户拆分方式。输出不加水印。
 
 ## 直接试字
 
@@ -14,7 +14,7 @@ license: MIT
 
 ## 导出视频
 
-下列相对路径从本 Skill 目录计算。输出放在用户项目目录，使用未占用的文件名。Python 3.10+ 需 numpy、skia-python、uharfbuzz，TTC 字体还需 fonttools。检查 FFmpeg 能否使用 libx264。缺依赖时优先使用独立项目环境。字体自动查找失败时，用 --font 传入有权使用的本地中文字体，TTC 可用 --index 从 0 选字面。缺字时换字体，别用空框交片。
+下列相对路径从本 Skill 目录计算。输出放在用户项目目录，使用未占用的文件名。Python 3.10+ 需 numpy、skia-python，TTC 字体还需 fonttools。检查 FFmpeg 能否使用 libx264。缺依赖时优先使用独立项目环境。字体自动查找失败时，用 --font 传入有权使用的本地中文字体，TTC 可用 --index 从 0 选字面。缺字时换字体，别用空框交片。
 
 ```sh
 python scripts/render.py "周五啦" --motion jump --highlight 2 --size post --out /path/to/project/title.mp4
@@ -29,4 +29,4 @@ python scripts/render.py --config /path/to/project/cinetic-bounce.json --size st
 
 交付前检查起跳、第一次落地压扁、二次腾空和末帧的实际画面。确认文字可读、没有裁切、最终停稳，视频能解码。返回静音 H.264 MP4 和参数或复现命令。不要把缺少音轨说成配音成片。
 
-基于 Leonxlnx 的 Cinetic Studio 3.1.0。随包 [lettering.py](scripts/lettering.py) 沿用上游源码，[MIT 许可](LICENSE.txt) 随包保留。AI 疯人院新增中文动效、导出脚本和交互预览。
+AI 疯人院制作，项目源自 Leonxlnx 的 Cinetic Studio 3.1.0 开源分支。此独立扩展使用自编的横排、形变、渲染与预览代码，适合中文、数字及普通拉丁字母，复杂连字、双向文字与彩色表情请使用支持相应文字的排版工具。[MIT 许可](LICENSE.txt)。

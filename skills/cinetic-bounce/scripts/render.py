@@ -11,7 +11,6 @@ from tempfile import TemporaryDirectory
 import numpy as np
 import skia as sk
 
-from lettering import shape
 from softmotion import flex
 
 SIZES = {"wide": (1920, 1080), "post": (1080, 1440), "story": (1080, 1920)}
@@ -57,6 +56,38 @@ def resolve_font(file, index, work):
         collection.close()
 
 
+def layout(title, font_file, w, h):
+    """Place horizontal Han / Latin titles, with explicit optical gaps around each ink shape."""
+    if any(ch in title for ch in "\n\r\t"):
+        raise ValueError("请使用单行短标题。")
+    face = sk.Typeface.MakeFromFile(str(font_file))
+    if face is None:
+        raise ValueError("无法读入本地字体。")
+    font = sk.Font(face, 1000)
+    font.setLinearMetrics(True)
+    font.setHinting(sk.FontHinting.kNone)
+    ids = font.textToGlyphs(title)
+    if not all(ids):
+        raise ValueError("字体缺字，请更换支持这行文字的轮廓字体。")
+    pen, shapes = 0., []
+    for width, outline in zip(font.getWidths(ids), font.getPaths(ids)):
+        if outline is not None and not outline.isEmpty():
+            outline.offset(pen, 0)
+            shapes.append(outline)
+        pen += width + 122
+    if not shapes:
+        raise ValueError("文字没有可绘制轮廓。")
+    bounds = [p.computeTightBounds() for p in shapes]
+    left, right = min(b.left() for b in bounds), max(b.right() for b in bounds)
+    top, bottom = min(b.top() for b in bounds), max(b.bottom() for b in bounds)
+    scale = min(.41*h/1000, .825*w/max(1.,right-left), .32*w/1000)
+    matrix = sk.Matrix.MakeAll(scale, 0, (w-scale*(left+right))/2,
+                               0, scale, h*.565-scale*(top+bottom)/2, 0, 0, 1)
+    for path in shapes:
+        path.transform(matrix)
+    return scale*1000, shapes
+
+
 def apply_config(a):
     if a.config is None:
         if a.text is None:
@@ -91,10 +122,7 @@ def render(a):
         raise ValueError("请输入 1～40 个字符，长句请分镜。")
     out.parent.mkdir(parents=True, exist_ok=True)
     with resolve_font(a.font, a.index, out.parent) as font:
-        run = shape(font, a.text.strip(), tracking=.122, features={"liga": False})
-        size = min(.41*h, .825*w/run.width(1), .32*w)
-        letters = [g.path for g in run.place(size, w/2, h*.565, align=.5,
-                                             center_ink=True).clusters if not g.path.isEmpty()]
+        size, letters = layout(a.text.strip(), font, w, h)
     if not 0 <= a.highlight <= len(letters):
         raise ValueError("重点字序号超出范围，空格不计数。")
     bg, ink, accent = PALETTES[a.palette]
