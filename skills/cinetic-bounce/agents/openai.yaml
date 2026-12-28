@@ -1,0 +1,4 @@
+interface:
+  display_name: "弹一下 · 院长精选 skills"
+  short_description: "把中文短标题做成逐字起跳、落地压扁再回弹的横竖屏视频"
+  default_prompt: "用 $cinetic-bounce 做一条「周五啦」的弹字片头，突出第二个字，输出 3:4 竖屏视频。"

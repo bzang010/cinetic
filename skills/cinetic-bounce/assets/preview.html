@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>弹一下 · Cinetic Bounce</title>
+<style>
+*{box-sizing:border-box}
+body{background:#f4f3ef;color:#1e1c23;margin:0;font:15px -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif}
+main{max-width:1180px;margin:auto;padding:32px 4vw 16px}
+header,footer,.row,.bar{display:flex;align-items:center;justify-content:space-between;gap:16px}
+header{border-bottom:1px solid #d4d3d0;padding-bottom:21px;font-weight:700}
+header span{font:600 12px monospace;letter-spacing:.07em}
+.logo{display:inline-block;width:15px;height:15px;border-radius:50%;background:#432ae2;box-shadow:8px -5px 0 #f9c657;margin-right:15px;vertical-align:middle}
+section{display:grid;grid-template-columns:minmax(0,1fr) 262px;gap:28px;margin-top:30px}
+article{min-width:0}
+canvas{width:100%;display:block;border-radius:22px}
+button,input,select{font:inherit;color:inherit;accent-color:#3b24d6;max-width:100%}
+button,select,#word{border:1px solid #dad9d4;background:#fff;border-radius:11px;padding:11px 13px;cursor:pointer}
+input:focus-visible,button:focus-visible,select:focus-visible{outline:3px solid #8373ff;outline-offset:2px}
+#word{width:100%;font-size:20px;font-weight:600;cursor:text}
+button:active{transform:scale(.98)}
+.bar{margin:15px 0}
+#play{background:#24222b;color:white;min-width:78px}
+input[type=range]{width:100%;margin:6px 0;cursor:ew-resize}
+#time{white-space:nowrap;font:13px monospace}
+h1{font-size:30px;margin:0 0 4px;letter-spacing:-1px}
+aside>p{margin:0 0 21px;color:#66616f;font-size:13px}
+label{font-weight:600;display:flex;align-items:center;justify-content:space-between;margin:15px 0 7px}
+output,small{font:13px monospace;color:#655f6d}
+.row label{display:grid;flex:1 1 0;gap:8px;min-width:0}
+.row select{font-weight:400;width:100%}
+#save{width:100%;margin:20px 0 4px;background:#4026d5;color:#fff;font-weight:700;border:0;padding:14px}
+footer{margin-top:32px;border-top:1px solid #d4d3d0;padding:17px 0;color:#6c6973;font-size:12px}
+#note{min-height:18px;font-size:12px;color:#655f6d;line-height:1.5}
+@media(max-width:790px){main{padding:18px 5vw}section{grid-template-columns:1fr;gap:12px;margin-top:18px}header span{font-size:10px}h1{font-size:24px}aside>p{margin-bottom:13px}.bar{gap:10px}footer{font-size:11px}}
+</style>
+<main>
+<header><div><i class="logo"></i>院长精选 skills</div><span>CINETIC BOUNCE / 01</span></header>
+<section>
+<article>
+<canvas id="stage" width="1440" height="810" role="img" aria-label="弹字动画"></canvas>
+<div class="bar"><button id="play">暂停</button><input aria-label="动画进度" id="seek" type="range" min="0" max="150" value="0"><span id="time">0 / 0</span></div>
+<small>拖动时间轴，看字落地时怎样变形。空格键可暂停。</small>
+</article>
+<aside>
+<h1>弹一下</h1><p>给每个字一点不同的起跳时间。</p>
+<label for="word">文字</label><input id="word" value="弹一下" maxlength="24" autocomplete="off">
+<div class="row">
+<label>动作<select id="motion"><option value="jump">起跳</option><option value="drop">落下</option></select></label>
+<label>配色<select id="palette"><option value="violet">紫罗兰</option><option value="cream">奶油白</option><option value="night">午夜蓝</option></select></label>
+</div>
+<label for="power">弹力<output id="pow"></output></label><input type="range" id="power" min="10" max="120" value="100">
+<label for="lag">逐字延迟<output id="lagv"></output></label><input type="range" id="lag" min="0" max="12" value="8">
+<label for="focus">重点字<select id="focus"></select></label>
+<button id="save">保存动效参数 ↓</button>
+<div id="note">离线预览用浏览器字体。把参数文件交给 AI 生成 MP4。</div>
+</aside></section>
+<footer><span>AI 疯人院 · 中文弹字版</span><span>基于 Leonxlnx / Cinetic Studio · MIT</span></footer>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id), c=$('stage').getContext('2d');
+const colors={violet:['#3621cd','#fffae9','#ffd274'],night:['#101521','#f0f2ff','#8de8c7'],cream:['#fff6e5','#20183c','#6634e7']};
+let tick=0,last=0,playing=!matchMedia('(prefers-reduced-motion: reduce)').matches,letters=[],total=135,word='';
+const pulse=(t,m,r)=>(1+Math.cos(Math.PI*Math.min(1,Math.abs(t-m)/r)))/2;
+function pose(t,jump){
+ let u=0,s=0,a=0;
+ const air=jump?[[0,30,.67],[37,56,.275],[61,73,.094]]:[[6,26,.315],[31,43,.105]];
+ const hits=jump?[[-10,10,.245],[30,7,.315],[56,5,.17],[73,5,.071]]:[[0,6,.275],[26,5,.148],[43,5,.058]];
+ if(!jump&&t<0){let d=Math.min(1,-t/15);u=.79*d*(2-d);s=-.155*pulse(t,-3.5,5.5);a=-.75*d}
+ for(const [b,e,h] of air)if(t>b&&t<e){
+  let p=(t-b)/(e-b),k=(h/.5)**.55;
+  u=4*h*p*(1-p);a=Math.sin(Math.PI*p)*(1.3-1.7*p)*k;
+  s=(-.17*pulse(p,.13,.17)+.045*pulse(p,.5,.235)-.12*pulse(p,.88,.13))*k;
+ }
+ for(const [b,d,h] of hits)s+=h*pulse(t,b+d/2,d/2);
+ return [u,s,a].map(x=>x*Number($('power').value)/100);
+}
+function params(){
+ return {text:word,motion:$('motion').value,palette:$('palette').value,lag:+$('lag').value,power:+$('power').value/100,highlight:+$('focus').value};
+}
+function setWord(){
+ word=$('word').value.trim();letters=typeof Intl.Segmenter==='function'?
+ Array.from(new Intl.Segmenter('zh',{granularity:'grapheme'}).segment(word),p=>p.segment):Array.from(word);
+ const keep=$('focus').value;$('focus').replaceChildren(new Option('无','0'));
+ letters.filter(x=>x.trim()).forEach((g,i)=>$('focus').add(new Option((i+1)+' · '+g,i+1)));
+ $('focus').value=keep!==''&&+keep<$('focus').length?keep:letters.length?'1':'0';
+ $('save').disabled=!word;$('stage').ariaLabel=word||'请输入文字';
+}
+function draw(){
+ const o=params(),jump=o.motion==='jump', [bg,ink,gold]=colors[o.palette];
+ let size=100, font=n=>'700 '+n+'px "Yuanti SC","PingFang SC","Microsoft YaHei",sans-serif';
+ c.fillStyle=bg;c.fillRect(0,0,1440,810);c.font=font(size);
+ const width=letters.reduce((w,g)=>w+c.measureText(g).width+12.2,0);
+ size=Math.min(322,120000/Math.max(1,width));c.font=font(size);
+ const adv=letters.map(g=>c.measureText(g).width+.122*size);
+ let x=720-adv.reduce((v,j)=>v+j,0)/2,i=0;
+ c.textAlign='center';c.textBaseline='alphabetic';
+ letters.forEach((g,j)=>{
+  x+=adv[j]/2;
+  if(g.trim()){
+   const t=tick-18-i*o.lag,[up,s,a]=pose(t,jump);
+   const b=c.measureText(g),h=b.actualBoundingBoxAscent+b.actualBoundingBoxDescent;
+   c.save();c.translate(x,457+h/2-up*size);c.rotate(a*.115*(i%2?-1:1));
+   c.transform(1+.38*s,0,-.16*s*(i%2?-1:1),1-s,0,0);
+   c.fillStyle=++i===o.highlight?gold:ink;
+   c.globalAlpha=jump?1:Math.max(0,Math.min(1,(t+15)/7));c.fillText(g,0,-b.actualBoundingBoxDescent);c.restore();
+  }
+  x+=adv[j]/2;
+ });
+ total=(jump?118:90)+o.lag*Math.max(0,i-1);
+ $('seek').max=total-1;$('seek').value=Math.floor(tick);$('time').textContent=Math.floor(tick)+' / '+total;
+ $('pow').textContent=Math.round(o.power*100)+'%';$('lagv').textContent=o.lag+' 帧';
+ $('play').textContent=playing?'暂停':'播放';
+}
+function step(now){
+ if(playing){tick=(tick+Math.min(80,now-(last||now))*.06)%total;draw()}
+ last=now;requestAnimationFrame(step);
+}
+function toggle(){playing=!playing;draw()}
+$('play').onclick=toggle;
+$('seek').oninput=()=>{playing=false;tick=+$('seek').value;draw()};
+for(const id of ['word','lag','power','palette','motion','focus'])$(id).oninput=()=>{
+ if(id==='word')setWord();
+ if(id==='word'||id==='motion')tick=playing?0:34;
+ draw();if(tick>=total){tick=total-1;draw()}
+};
+window.onkeydown=e=>{if(e.code==='Space'&&e.target===document.body){e.preventDefault();toggle()}};
+$('save').onclick=()=>{
+ const a=document.createElement('a'),url=URL.createObjectURL(new Blob([JSON.stringify(params(),null,2)],{type:'application/json'}));
+ a.href=url;a.download='cinetic-bounce.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+ $('note').textContent='已生成参数文件。把它和想要的画幅一起交给 AI。';
+};
+setWord();if(!playing)tick=34;draw();requestAnimationFrame(step);
+</script>
+</html>

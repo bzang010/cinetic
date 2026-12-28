@@ -1,3 +1,53 @@
+# 弹一下 · 院长精选 skills
+
+**让每个汉字自己起跳，落地时压扁，再弹两下。** 输入一行中文，可以先在浏览器里试字，也可以交给 AI 直接导出视频。
+
+![三个汉字依次起跳，先压低再拉长，回弹幅度逐渐变小](docs/bounce/preview.gif)
+
+这是 **AI 疯人院** 基于 [Leonxlnx / Cinetic Studio 3.1.0](https://github.com/Leonxlnx/cinetic/tree/v3.1.0) 维护的中文扩展。新增的 [cinetic-bounce](skills/cinetic-bounce/SKILL.md) 可以单独安装。原版 Studio 和 Remotion 工具保留在此仓库中。
+
+## 先试一下
+
+[下载离线预览页](https://github.com/bzang010/cinetic/releases/download/bounce-v1.0.0/preview.html) · [下载 Skill ZIP](https://github.com/bzang010/cinetic/releases/download/bounce-v1.0.0/cinetic-bounce.zip) · [下载 .skill](https://github.com/bzang010/cinetic/releases/download/bounce-v1.0.0/cinetic-bounce.skill)
+
+双击下载的 HTML，换成你的文案。拖动时间轴看触地瞬间，调好弹力和逐字延迟，保存参数交给 AI。预览页无需联网，使用浏览器字体。视频导出会对字形轮廓做更细的变形。
+
+## 安装
+
+```sh
+npx skills add bzang010/cinetic --skill cinetic-bounce
+```
+
+也可以解压 ZIP，把包含 `SKILL.md` 的 `cinetic-bounce` 文件夹放进 AI 助手的 skills 目录。安装后直接说
+
+> 用 $cinetic-bounce 把「周五啦」做成奶油白底的弹字片头。「五」用紫色，字与字之间错开 8 帧，输出 3:4 视频。
+
+## 自己渲染
+
+在仓库根目录使用 Python 3.10+ 的独立环境和带 libx264 的 FFmpeg。需要本机有可用的中文字体，可通过 `--font` 指定。字体和音视频素材均不随 Skill 分发。
+
+```sh
+python -m pip install numpy skia-python uharfbuzz fonttools
+python skills/cinetic-bounce/scripts/render.py "弹一下" --highlight 1 --out bounce.mp4
+python skills/cinetic-bounce/scripts/render.py --config cinetic-bounce.json --size story --out story.mp4
+```
+
+| 想要的效果 | 参数 |
+| --- | --- |
+| 先蹲下，再跳起来 | `--motion jump` |
+| 从上方落下并反弹 | `--motion drop` |
+| 柔和 / 夸张 | `--power 0.6` / `--power 1.15` |
+| 同时起跳 / 逐字间隔 0.15 秒 | `--lag 0` / `--lag 9` |
+| 横屏 / 3:4 / 9:16 | `--size wide` / `--size post` / `--size story` |
+
+生成静音 MP4，可导入剪辑软件。更多配色和时间参数见 [Skill 说明](skills/cinetic-bounce/SKILL.md)。
+
+上游排字引擎 `lettering.py` © 2026 Leonxlnx，保留 [MIT 许可](LICENSE)。本分支新增中文弹跳形变、渲染脚本和参数编辑器，同样采用 MIT 许可。下方是原作者的英文介绍，宣传片及所用素材有各自的使用条款。
+
+---
+
+## 上游项目 · Cinetic Studio
+
 <h1 align="center">
   <a href="https://raw.githubusercontent.com/Leonxlnx/cinetic/media/cinetic-v3.1-launch.mp4">
     <img src="https://raw.githubusercontent.com/Leonxlnx/cinetic/media/cinetic-v3.1-launch.gif" alt="Cinetic 3.1. A butterfly flies out of the word video and the letters follow the cursor." width="752">
